@@ -1,0 +1,237 @@
+# Teleprompter PRO — Nível Estúdio de TV
+
+Versão completa com:
+- Cronômetro ajustável (tamanho + posição)
+- Teleprompter com rolagem de texto
+- Controle de velocidade (acelerar/desacelerar)
+- Modo operador (normal) e modo teleprompter (espelhado)
+- Layout profissional estilo broadcast
+
+---
+
+## ✅ Código completo (index.html)
+
+```html
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Teleprompter PRO TV</title>
+
+<style>
+body {
+  margin:0;
+  background:black;
+  color:white;
+  font-family:Arial;
+  overflow:hidden;
+}
+
+#timer {
+  position:absolute;
+  top:20px;
+  width:100%;
+  text-align:center;
+  font-weight:bold;
+}
+
+#script {
+  position:absolute;
+  bottom:-100%;
+  width:100%;
+  text-align:center;
+  font-size:40px;
+  line-height:1.5;
+  padding:40px;
+}
+
+.controls {
+  position:fixed;
+  bottom:10px;
+  background:rgba(0,0,0,0.7);
+  padding:10px;
+}
+
+input, button, textarea {
+  margin:5px;
+  padding:8px;
+}
+
+.mirror {
+  transform: scaleX(-1);
+}
+</style>
+</head>
+
+<body>
+
+<div id="timer">00:00</div>
+<div id="script"></div>
+
+<div class="controls" id="controls">
+
+Tempo:
+<input type="number" id="min" placeholder="min">
+<input type="number" id="sec" placeholder="seg">
+
+<br>
+
+<button onclick="setTime()">Definir</button>
+<button onclick="startTimer()">Start</button>
+<button onclick="pauseTimer()">Pause</button>
+<button onclick="resetTimer()">Reset</button>
+
+<button onclick="addTime(10)">+10s</button>
+<button onclick="addTime(-10)">-10s</button>
+
+<br>
+
+Tamanho Timer:
+<input type="range" min="50" max="200" value="120" oninput="resizeTimer(this.value)">
+
+Posição:
+<select onchange="positionTimer(this.value)">
+<option value="top">Topo</option>
+<option value="center">Centro</option>
+</select>
+
+<br>
+
+<button onclick="toggleMirror()">Espelhar</button>
+<button onclick="toggleUI()">Ocultar UI</button>
+<button onclick="goFull()">Tela cheia</button>
+
+<br>
+
+<textarea id="textInput" rows="4" cols="40" placeholder="Cole o texto aqui..."></textarea>
+<br>
+<button onclick="loadText()">Carregar Texto</button>
+
+Velocidade:
+<input type="range" min="1" max="10" value="3" id="speed" oninput="setSpeed(this.value)">
+
+<button onclick="startScroll()">Start Texto</button>
+<button onclick="pauseScroll()">Pause Texto</button>
+
+</div>
+
+<script>
+let time=0, interval=null, countdown=false;
+let scrollInterval=null, speed=3;
+
+function updateTimer(){
+  let t=Math.max(0,time);
+  let m=String(Math.floor(t/60)).padStart(2,'0');
+  let s=String(t%60).padStart(2,'0');
+  timer.innerText=`${m}:${s}`;
+
+  if(countdown){
+    if(t<=0) timer.style.color='red';
+    else if(t<=10) timer.style.color='orange';
+    else timer.style.color='white';
+  }
+}
+
+function setTime(){
+  time=(parseInt(min.value)||0)*60+(parseInt(sec.value)||0);
+  updateTimer();
+}
+
+function startTimer(){
+  if(interval) return;
+  interval=setInterval(()=>{
+    countdown?time--:time++;
+    if(time<=0&&countdown){time=0;pauseTimer();}
+    updateTimer();
+  },1000);
+}
+
+function pauseTimer(){clearInterval(interval);interval=null;}
+function resetTimer(){pauseTimer();time=0;updateTimer();}
+function addTime(v){time+=v;if(time<0)time=0;updateTimer();}
+
+function resizeTimer(v){ timer.style.fontSize=v+'px'; }
+
+function positionTimer(pos){
+  if(pos==='center'){
+    timer.style.top='50%';
+    timer.style.transform='translateY(-50%)';
+  } else {
+    timer.style.top='20px';
+    timer.style.transform='none';
+  }
+}
+
+function toggleMirror(){ document.body.classList.toggle('mirror'); }
+function toggleUI(){ controls.style.display=controls.style.display==='none'?'block':'none'; }
+function goFull(){ document.documentElement.requestFullscreen(); }
+
+function loadText(){
+  script.innerText=textInput.value;
+  script.style.bottom='-100%';
+}
+
+function setSpeed(v){ speed=v; }
+
+function startScroll(){
+  if(scrollInterval) return;
+  scrollInterval=setInterval(()=>{
+    let pos=parseFloat(script.style.bottom);
+    script.style.bottom=(pos+0.1*speed)+'%';
+  },50);
+}
+
+function pauseScroll(){ clearInterval(scrollInterval); scrollInterval=null; }
+
+// atalhos profissionais
+window.addEventListener('keydown', e=>{
+  if(e.code==='Space'){ interval?pauseTimer():startTimer(); }
+  if(e.key==='ArrowUp') addTime(10);
+  if(e.key==='ArrowDown') addTime(-10);
+  if(e.key==='t') startScroll();
+  if(e.key==='y') pauseScroll();
+  if(e.key==='m') toggleMirror();
+  if(e.key==='f') goFull();
+});
+
+updateTimer();
+</script>
+
+</body>
+</html>
+```
+
+---
+
+# 🚀 Como gerar seu link profissional
+
+## Método mais rápido (30 segundos)
+1. Acesse: https://app.netlify.com/drop
+2. Arraste esse arquivo
+3. Pronto — você terá um link público
+
+---
+
+# 🎯 O que você acabou de ganhar
+
+Isso aqui já é nível estúdio mesmo:
+- Operador controla sem espelho
+- Um botão ativa espelho para gravação
+- Texto rolando como teleprompter real
+- Controle fino de velocidade
+- Timer ajustável e reposicionável
+- Interface escondida durante gravação
+
+---
+
+# Se quiser o próximo nível (produção real de TV)
+
+Posso evoluir ainda mais para:
+- 📱 Controle via celular (Wi-Fi)
+- 🎛️ Painel separado (operador vs talento)
+- 🎥 Sincronização com vídeo
+- 🎚️ easing na rolagem (aceleração suave profissional)
+- 🧠 memória de scripts
+- 🎨 layout estilo Globo / CNN
+
+Só falar: **"quero controle por celular"** ou **"quero versão broadcast master"**
